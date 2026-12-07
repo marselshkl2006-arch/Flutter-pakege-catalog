@@ -1,0 +1,16 @@
+{
+  "appTitle": "Каталог крейтов",
+  "searchHint": "Поиск крейтов...",
+  "noResults": "Ничего не найдено",
+  "detailsTitle": "Детали крейта",
+  "theme": "Тема",
+  "language": "Язык",
+  "retry": "Повторить",
+  "error_timeout": "Превышено время ожидания",
+  "error_no_connection": "Нет подключения к интернету",
+  "error_not_found": "Запись не найдена",
+  "error_server": "Ошибка сервера",
+  "error_unknown": "Неизвестная ошибка",
+  "version": "Версия",
+  "downloads": "Загрузки"
+}
