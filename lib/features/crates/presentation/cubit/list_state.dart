@@ -8,19 +8,25 @@ abstract class ListState extends Equatable {
 }
 
 class ListLoading extends ListState {}
-class ListError extends ListState {}
+
+class ListError extends ListState {
+  final String message;
+  const ListError(this.message);
+  @override
+  List<Object> get props => [message];
+}
 
 class ListLoaded extends ListState {
   final List<Crate> crates;
-  final List<Crate> filteredCrates;
-  final String query;
+  final bool isLoadingMore;
+  final bool hasMore;
+  final bool isFromCache;
 
-  const ListLoaded({
-    required this.crates,
-    required this.filteredCrates,
-    required this.query,
-  });
+  const ListLoaded(this.crates,
+      {this.isLoadingMore = false,
+      this.hasMore = true,
+      this.isFromCache = false});
 
   @override
-  List<Object> get props => [crates, filteredCrates, query];
+  List<Object> get props => [crates, isLoadingMore, hasMore, isFromCache];
 }

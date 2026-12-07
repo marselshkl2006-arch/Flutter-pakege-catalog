@@ -1,5 +1,5 @@
 class Crate {
-  final String id; // используется как имя
+  final String id;
   final String version;
   final String description;
   final int downloads;

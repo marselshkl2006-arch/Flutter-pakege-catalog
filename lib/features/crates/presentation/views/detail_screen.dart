@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../domain/models/crate.dart';
+import '../cubit/detail_cubit.dart';
+import '../cubit/detail_state.dart';
 
 class DetailScreen extends StatelessWidget {
   final String id;
@@ -10,35 +12,59 @@ class DetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // В реальном проекте здесь был бы DetailCubit, который грузит данные по id.
-    // Для простоты берем мок напрямую.
-    final mockCrate = Crate(id: id, version: '2.0.0', description: 'Детали', downloads: 1000);
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.detailsTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(), // Возврат по стеку
+          onPressed: () => context.pop(),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('ID: ${mockCrate.id}', style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text('Версия: ${mockCrate.version}'),
-            const SizedBox(height: 8),
-            Text(mockCrate.description),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.go('/details/$id/related'),
-              child: const Text('Связанная запись'),
-            ),
-          ],
-        ),
+      body: BlocBuilder<DetailCubit, DetailState>(
+        builder: (context, state) {
+          if (state is DetailLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (state is DetailError) {
+            return Center(
+                child: Text(state.message,
+                    style: TextStyle(color: theme.colorScheme.error)));
+          }
+          if (state is DetailLoaded) {
+            final crate = state.crate;
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(crate.id,
+                      style: theme.textTheme.headlineMedium
+                          ?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Text('Версия: ${crate.version}',
+                      style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 16),
+                  Text(crate.description, style: theme.textTheme.bodyLarge),
+                  const SizedBox(height: 16),
+                  Text('Загрузок: ${crate.downloads}',
+                      style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 32),
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.link),
+                    onPressed: () {
+                      // Исправленный переход на связанную запись, чтобы не было "Related to Related to..."
+                      context.push('/details/${crate.id}_related');
+                    },
+                    label: const Text('Связанная запись'),
+                  ),
+                ],
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        },
       ),
     );
   }
