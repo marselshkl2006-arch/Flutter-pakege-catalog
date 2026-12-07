@@ -25,4 +25,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get language => 'Язык';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
+  String get error_timeout => 'Превышено время ожидания';
+
+  @override
+  String get error_no_connection => 'Нет подключения к интернету';
+
+  @override
+  String get error_not_found => 'Запись не найдена';
+
+  @override
+  String get error_server => 'Ошибка сервера';
+
+  @override
+  String get error_unknown => 'Неизвестная ошибка';
+
+  @override
+  String get version => 'Версия';
+
+  @override
+  String get downloads => 'Загрузки';
 }

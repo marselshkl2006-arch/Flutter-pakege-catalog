@@ -17,30 +17,29 @@ class ListCubit extends Cubit<ListState> {
     _currentPage = 1;
     emit(ListLoading());
     try {
-      final crates = await repository.getCrates(query: _currentQuery, page: _currentPage);
+      final result = await repository.getCrates(query: query, page: 1);
+      final crates = result.$1; // Берем список из кортежа
+      if (isClosed || query != _currentQuery) return;
       emit(ListLoaded(crates, hasMore: crates.isNotEmpty));
     } on LoadException catch (e) {
-      emit(ListError(e.message));
-    } catch (e) {
-      emit(const ListError('Неизвестная ошибка'));
+      if (isClosed || query != _currentQuery) return;
+      emit(ListError(e));
     }
   }
 
   Future<void> loadNextPage() async {
     final currentState = state;
     if (currentState is ListLoaded && currentState.hasMore && !currentState.isLoadingMore) {
-      emit(ListLoaded(currentState.crates, isLoadingMore: true));
-      
+      emit(ListLoaded(currentState.crates, isLoadingMore: true, hasMore: currentState.hasMore));
       try {
         _currentPage++;
-        final newCrates = await repository.getCrates(query: _currentQuery, page: _currentPage);
-        emit(ListLoaded(
-          [...currentState.crates, ...newCrates], 
-          hasMore: newCrates.isNotEmpty,
-        ));
+        final result = await repository.getCrates(query: _currentQuery, page: _currentPage);
+        final newCrates = result.$1;
+        if (isClosed) return;
+        emit(ListLoaded([...currentState.crates, ...newCrates], hasMore: newCrates.isNotEmpty));
       } on LoadException catch (e) {
-        // Если ошибка при пагинации, просто оставляем старый список и показываем кнопку или снекбар
-        emit(ListLoaded(currentState.crates, hasMore: false));
+        if (isClosed) return;
+        emit(ListLoaded(currentState.crates, hasMore: false, paginationError: e));
       }
     }
   }

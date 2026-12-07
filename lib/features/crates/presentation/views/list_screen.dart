@@ -1,7 +1,8 @@
-import 'dart:async'; // <-- Добавили для Timer
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../common/exceptions/load_exception.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../cubit/list_cubit.dart';
@@ -16,7 +17,7 @@ class ListScreen extends StatefulWidget {
 class _ListScreenState extends State<ListScreen> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  Timer? _debounce; // <-- Переменная для таймера
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -26,7 +27,7 @@ class _ListScreenState extends State<ListScreen> {
 
   @override
   void dispose() {
-    _debounce?.cancel(); // <-- Обязательно отменяем таймер при уничтожении экрана!
+    _debounce?.cancel();
     _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
@@ -38,7 +39,6 @@ class _ListScreenState extends State<ListScreen> {
     }
   }
 
-  // Логика задержки при вводе
   void _onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
@@ -57,9 +57,8 @@ class _ListScreenState extends State<ListScreen> {
         actions: [
           BlocBuilder<SettingsCubit, SettingsState>(
             builder: (context, state) {
-              final isDark = state.themeMode == ThemeMode.dark;
               return IconButton(
-                icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+                icon: Icon(state.themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode),
                 onPressed: () => context.read<SettingsCubit>().toggleTheme(),
               );
             },
@@ -79,18 +78,17 @@ class _ListScreenState extends State<ListScreen> {
               decoration: InputDecoration(
                 labelText: l10n.searchHint,
                 border: const OutlineInputBorder(),
-                // Кнопка поиска для мгновенного запроса (без ожидания)
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.search),
                   onPressed: () {
-                    _debounce?.cancel(); // Отменяем таймер, если нажали кнопку
+                    _debounce?.cancel();
                     context.read<ListCubit>().loadCrates(query: _searchController.text);
                   },
                 ),
               ),
-              onChanged: _onSearchChanged, // <-- Вызываем наш Debounce
+              onChanged: _onSearchChanged,
               onSubmitted: (val) {
-                _debounce?.cancel(); // Отменяем таймер, если нажали Enter
+                _debounce?.cancel();
                 context.read<ListCubit>().loadCrates(query: val);
               },
             ),
@@ -101,21 +99,31 @@ class _ListScreenState extends State<ListScreen> {
                 if (state is ListLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
+                
+                // ИСПРАВЛЕНИЕ: Локализация ошибки через switch
                 if (state is ListError) {
+                  final errorText = switch (state.exception) {
+                    TimeoutLoadException() => l10n.error_timeout,
+                    NoConnectionLoadException() => l10n.error_no_connection,
+                    NotFoundLoadException() => l10n.error_not_found,
+                    ServerLoadException() => l10n.error_server,
+                    _ => l10n.error_unknown,
+                  };
                   return Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(state.message, style: TextStyle(color: theme.colorScheme.error, fontSize: 16)),
+                        Text(errorText, style: TextStyle(color: theme.colorScheme.error, fontSize: 16)),
                         const SizedBox(height: 16),
                         ElevatedButton(
-                          onPressed: () => context.read<ListCubit>().loadCrates(query: _searchController.text),
-                          child: const Text('Повторить'),
+                          onPressed: () => context.read<ListCubit>().loadCrates(),
+                          child: Text(l10n.retry),
                         ),
                       ],
                     ),
                   );
                 }
+                
                 if (state is ListLoaded) {
                   if (state.crates.isEmpty) {
                     return Center(child: Text(l10n.noResults));
@@ -141,6 +149,7 @@ class _ListScreenState extends State<ListScreen> {
                           return Card(
                             elevation: 2,
                             child: InkWell(
+                              // ИСПРАВЛЕНИЕ: Используем push вместо go, чтобы сохранить стек
                               onTap: () => context.push('/details/${crate.id}'),
                               child: Padding(
                                 padding: const EdgeInsets.all(16),
@@ -153,6 +162,8 @@ class _ListScreenState extends State<ListScreen> {
                                         color: theme.colorScheme.onSurface,
                                         fontWeight: FontWeight.bold,
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                     const SizedBox(height: 4),
                                     Expanded(
@@ -164,7 +175,7 @@ class _ListScreenState extends State<ListScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'Загрузки: ${crate.downloads}',
+                                      '${l10n.downloads}: ${crate.downloads}',
                                       style: theme.textTheme.bodySmall?.copyWith(
                                         color: theme.colorScheme.primary,
                                         fontWeight: FontWeight.bold,

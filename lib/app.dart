@@ -16,14 +16,19 @@ class CratesCatalogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final api = CratesApi(dio);
-    final dataSource = NetworkCratesDataSource(api);
-    final repository = NetworkCratesRepository(dataSource);
-
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider<CratesRepository>.value(value: repository),
+        // Создаем цепочку внутри фабрики, она не пересоздается при перерисовках
+        RepositoryProvider<CratesRepository>(
+          create: (context) {
+            final dio = createDioClient();
+            final api = CratesApi(dio);
+            final dataSource = NetworkCratesDataSource(api);
+            return NetworkCratesRepository(dataSource);
+          },
+        ),
       ],
+      // ... остальной код (BlocProvider SettingsCubit и т.д.) без изменений ...
       child: MultiBlocProvider(
         providers: [
           BlocProvider<SettingsCubit>(create: (context) => SettingsCubit()),
