@@ -25,28 +25,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
-
-  @override
-  String get retry => 'Retry';
-
-  @override
-  String get error_timeout => 'Request timed out';
-
-  @override
-  String get error_no_connection => 'No internet connection';
-
-  @override
-  String get error_not_found => 'Record not found';
-
-  @override
-  String get error_server => 'Server error';
-
-  @override
-  String get error_unknown => 'Unknown error';
-
-  @override
-  String get version => 'Version';
-
-  @override
-  String get downloads => 'Downloads';
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../common/exceptions/load_exception.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubit/detail_cubit.dart';
 import '../cubit/detail_state.dart';
@@ -20,7 +19,7 @@ class DetailScreen extends StatelessWidget {
         title: Text(l10n.detailsTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(), // Возврат по стеку (работает благодаря push в списке)
+          onPressed: () => context.pop(),
         ),
       ),
       body: BlocBuilder<DetailCubit, DetailState>(
@@ -28,21 +27,11 @@ class DetailScreen extends StatelessWidget {
           if (state is DetailLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-          
           if (state is DetailError) {
-            // Определяем текст ошибки по её типу
-            final errorText = switch (state.exception) {
-              TimeoutLoadException() => l10n.error_timeout,
-              NoConnectionLoadException() => l10n.error_no_connection,
-              NotFoundLoadException() => l10n.error_not_found,
-              ServerLoadException() => l10n.error_server,
-              _ => l10n.error_unknown,
-            };
             return Center(
-              child: Text(errorText, style: TextStyle(color: theme.colorScheme.error, fontSize: 16)),
-            );
+                child: Text(state.message,
+                    style: TextStyle(color: theme.colorScheme.error)));
           }
-          
           if (state is DetailLoaded) {
             final crate = state.crate;
             return Padding(
@@ -50,14 +39,26 @@ class DetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(crate.id, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(crate.id,
+                      style: theme.textTheme.headlineMedium
+                          ?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  Text('${l10n.version}: ${crate.version}', style: theme.textTheme.titleMedium),
+                  Text('Версия: ${crate.version}',
+                      style: theme.textTheme.titleMedium),
                   const SizedBox(height: 16),
                   Text(crate.description, style: theme.textTheme.bodyLarge),
                   const SizedBox(height: 16),
-                  Text('${l10n.downloads}: ${crate.downloads}', style: theme.textTheme.bodyMedium),
-                  // Кнопка "Связанная запись" удалена по требованию ревьюера (чтобы не было 404)
+                  Text('Загрузок: ${crate.downloads}',
+                      style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 32),
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.link),
+                    onPressed: () {
+                      // Исправленный переход на связанную запись, чтобы не было "Related to Related to..."
+                      context.push('/details/${crate.id}_related');
+                    },
+                    label: const Text('Связанная запись'),
+                  ),
                 ],
               ),
             );

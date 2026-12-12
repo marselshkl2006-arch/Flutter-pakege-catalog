@@ -17,29 +17,35 @@ class ListCubit extends Cubit<ListState> {
     _currentPage = 1;
     emit(ListLoading());
     try {
-      final result = await repository.getCrates(query: query, page: 1);
-      final crates = result.$1; // Берем список из кортежа
-      if (isClosed || query != _currentQuery) return;
-      emit(ListLoaded(crates, hasMore: crates.isNotEmpty));
+      // Распаковываем Record на две переменные
+      final (crates, isFromCache) =
+          await repository.getCrates(query: _currentQuery, page: _currentPage);
+      emit(ListLoaded(crates,
+          hasMore: crates.isNotEmpty, isFromCache: isFromCache));
     } on LoadException catch (e) {
-      if (isClosed || query != _currentQuery) return;
-      emit(ListError(e));
+      emit(ListError(e.message));
+    } catch (e) {
+      emit(const ListError('Неизвестная ошибка'));
     }
   }
 
   Future<void> loadNextPage() async {
     final currentState = state;
-    if (currentState is ListLoaded && currentState.hasMore && !currentState.isLoadingMore) {
-      emit(ListLoaded(currentState.crates, isLoadingMore: true, hasMore: currentState.hasMore));
+    if (currentState is ListLoaded &&
+        currentState.hasMore &&
+        !currentState.isLoadingMore) {
+      emit(ListLoaded(currentState.crates,
+          isLoadingMore: true, isFromCache: currentState.isFromCache));
       try {
         _currentPage++;
-        final result = await repository.getCrates(query: _currentQuery, page: _currentPage);
-        final newCrates = result.$1;
-        if (isClosed) return;
-        emit(ListLoaded([...currentState.crates, ...newCrates], hasMore: newCrates.isNotEmpty));
-      } on LoadException catch (e) {
-        if (isClosed) return;
-        emit(ListLoaded(currentState.crates, hasMore: false, paginationError: e));
+        // Распаковываем Record (второе значение нам тут не важно, ставим прочерк)
+        final (newCrates, _) = await repository.getCrates(
+            query: _currentQuery, page: _currentPage);
+        emit(ListLoaded([...currentState.crates, ...newCrates],
+            hasMore: newCrates.isNotEmpty, isFromCache: false));
+      } catch (e) {
+        emit(ListLoaded(currentState.crates,
+            hasMore: false, isFromCache: currentState.isFromCache));
       }
     }
   }

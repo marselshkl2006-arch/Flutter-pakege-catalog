@@ -9,7 +9,7 @@ final class CratesApi {
     final r = await _dio.get<Map<String, dynamic>>(
       '/crates',
       queryParameters: {
-        'q': query, 
+        'q': query,
         'per_page': 20,
         'page': page,
       },

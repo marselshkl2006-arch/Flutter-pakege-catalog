@@ -5,19 +5,18 @@ import 'detail_state.dart';
 
 class DetailCubit extends Cubit<DetailState> {
   final CratesRepository repository;
+
   DetailCubit(this.repository) : super(DetailLoading());
 
   Future<void> loadCrate(String id) async {
     emit(DetailLoading());
     try {
       final crate = await repository.getCrateById(id);
-      
-      if (isClosed) return; // ЗАЩИТА
-      
       emit(DetailLoaded(crate));
     } on LoadException catch (e) {
-      if (isClosed) return;
-      emit(DetailError(e));
+      emit(DetailError(e.message));
+    } catch (e) {
+      emit(const DetailError('Неизвестная ошибка'));
     }
   }
 }

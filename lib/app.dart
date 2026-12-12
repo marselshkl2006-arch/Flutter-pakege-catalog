@@ -3,35 +3,48 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'common/network/dio_client.dart';
+import 'common/settings/settings_storage.dart';
 import 'features/crates/data/api/crates_api.dart';
 import 'features/crates/data/data_sources/network_crates_data_source.dart';
+import 'features/crates/data/local_data_source/local_crates_data_source.dart';
 import 'features/crates/data/repositories/network_crates_repository.dart';
 import 'features/crates/domain/repositories/crates_repository.dart';
+import 'features/crates/presentation/cubit/favorites_cubit.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'l10n/app_localizations.dart';
 import 'common/navigation/app_router.dart';
 
 class CratesCatalogApp extends StatelessWidget {
-  const CratesCatalogApp({super.key});
+  final String initialTheme;
+  final String initialLanguage;
+  const CratesCatalogApp(
+      {super.key, required this.initialTheme, required this.initialLanguage});
 
   @override
   Widget build(BuildContext context) {
+    final api = CratesApi(dio);
+    final networkDataSource = NetworkCratesDataSource(api);
+    final localDataSource = LocalCratesDataSource();
+    final repository =
+        NetworkCratesRepository(networkDataSource, localDataSource);
+    final settingsStorage = SettingsStorage();
+
     return MultiRepositoryProvider(
       providers: [
-        // Создаем цепочку внутри фабрики, она не пересоздается при перерисовках
-        RepositoryProvider<CratesRepository>(
-          create: (context) {
-            final dio = createDioClient();
-            final api = CratesApi(dio);
-            final dataSource = NetworkCratesDataSource(api);
-            return NetworkCratesRepository(dataSource);
-          },
-        ),
+        RepositoryProvider<CratesRepository>.value(value: repository),
+        RepositoryProvider<LocalCratesDataSource>.value(value: localDataSource),
+        RepositoryProvider<SettingsStorage>.value(value: settingsStorage),
       ],
-      // ... остальной код (BlocProvider SettingsCubit и т.д.) без изменений ...
       child: MultiBlocProvider(
         providers: [
-          BlocProvider<SettingsCubit>(create: (context) => SettingsCubit()),
+          BlocProvider<SettingsCubit>(
+            create: (context) => SettingsCubit(
+                storage: settingsStorage,
+                initialTheme: initialTheme,
+                initialLanguage: initialLanguage),
+          ),
+          BlocProvider<FavoritesCubit>(
+              create: (context) => FavoritesCubit(localDataSource)),
         ],
         child: BlocBuilder<SettingsCubit, SettingsState>(
           builder: (context, settings) {
@@ -47,8 +60,14 @@ class CratesCatalogApp extends StatelessWidget {
                 GlobalCupertinoLocalizations.delegate,
               ],
               supportedLocales: AppLocalizations.supportedLocales,
-              theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue, brightness: Brightness.light),
-              darkTheme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue, brightness: Brightness.dark),
+              theme: ThemeData(
+                  useMaterial3: true,
+                  colorSchemeSeed: Colors.blue,
+                  brightness: Brightness.light),
+              darkTheme: ThemeData(
+                  useMaterial3: true,
+                  colorSchemeSeed: Colors.blue,
+                  brightness: Brightness.dark),
               themeMode: settings.themeMode,
             );
           },

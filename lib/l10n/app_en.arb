@@ -4,13 +4,5 @@
   "noResults": "Nothing found",
   "detailsTitle": "Crate Details",
   "theme": "Theme",
-  "language": "Language",
-  "retry": "Retry",
-  "error_timeout": "Request timed out",
-  "error_no_connection": "No internet connection",
-  "error_not_found": "Record not found",
-  "error_server": "Server error",
-  "error_unknown": "Unknown error",
-  "version": "Version",
-  "downloads": "Downloads"
+  "language": "Language"
 }

@@ -1,30 +1,32 @@
 import 'package:equatable/equatable.dart';
-import '../../../../common/exceptions/load_exception.dart';
 import '../../domain/models/crate.dart';
 
 abstract class ListState extends Equatable {
   const ListState();
   @override
-  List<Object?> get props => [];
+  List<Object> get props => [];
 }
 
 class ListLoading extends ListState {}
 
 class ListError extends ListState {
-  final LoadException exception;
-  const ListError(this.exception);
+  final String message;
+  const ListError(this.message);
   @override
-  List<Object?> get props => [exception];
+  List<Object> get props => [message];
 }
 
 class ListLoaded extends ListState {
   final List<Crate> crates;
   final bool isLoadingMore;
   final bool hasMore;
-  final LoadException? paginationError;
+  final bool isFromCache;
 
-  const ListLoaded(this.crates, {this.isLoadingMore = false, this.hasMore = true, this.paginationError});
+  const ListLoaded(this.crates,
+      {this.isLoadingMore = false,
+      this.hasMore = true,
+      this.isFromCache = false});
 
   @override
-  List<Object?> get props => [crates, isLoadingMore, hasMore, paginationError];
+  List<Object> get props => [crates, isLoadingMore, hasMore, isFromCache];
 }

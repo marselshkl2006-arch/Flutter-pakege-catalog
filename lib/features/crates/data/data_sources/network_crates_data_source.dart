@@ -24,8 +24,10 @@ class NetworkCratesDataSource {
         DioExceptionType.receiveTimeout => const TimeoutLoadException(),
         DioExceptionType.connectionTimeout => const TimeoutLoadException(),
         DioExceptionType.connectionError => const NoConnectionLoadException(),
-        DioExceptionType.badResponse when e.response?.statusCode == 404 => const NotFoundLoadException(),
-        DioExceptionType.badResponse => ServerLoadException(e.response?.statusCode),
+        DioExceptionType.badResponse when e.response?.statusCode == 404 =>
+          const NotFoundLoadException(),
+        DioExceptionType.badResponse =>
+          ServerLoadException(e.response?.statusCode),
         _ => const ServerLoadException(null),
       };
     }

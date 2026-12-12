@@ -5,10 +5,10 @@ part 'crate_dto.g.dart';
 @JsonSerializable()
 class CrateDto {
   final String name;
-  
+
   @JsonKey(name: 'max_version')
   final String version;
-  
+
   final String? description;
   final int? downloads;
 
@@ -19,7 +19,8 @@ class CrateDto {
     this.downloads,
   });
 
-  factory CrateDto.fromJson(Map<String, dynamic> json) => _$CrateDtoFromJson(json);
+  factory CrateDto.fromJson(Map<String, dynamic> json) =>
+      _$CrateDtoFromJson(json);
   Map<String, dynamic> toJson() => _$CrateDtoToJson(this);
 }
 
@@ -29,6 +30,7 @@ class CrateSearchResponseDto {
 
   const CrateSearchResponseDto({required this.crates});
 
-  factory CrateSearchResponseDto.fromJson(Map<String, dynamic> json) => _$CrateSearchResponseDtoFromJson(json);
+  factory CrateSearchResponseDto.fromJson(Map<String, dynamic> json) =>
+      _$CrateSearchResponseDtoFromJson(json);
   Map<String, dynamic> toJson() => _$CrateSearchResponseDtoToJson(this);
 }

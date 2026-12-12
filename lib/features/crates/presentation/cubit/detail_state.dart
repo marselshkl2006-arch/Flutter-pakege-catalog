@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import '../../../../common/exceptions/load_exception.dart';
 import '../../domain/models/crate.dart';
 
 abstract class DetailState extends Equatable {
@@ -7,13 +6,16 @@ abstract class DetailState extends Equatable {
   @override
   List<Object> get props => [];
 }
+
 class DetailLoading extends DetailState {}
+
 class DetailError extends DetailState {
-  final LoadException exception;
-  const DetailError(this.exception);
+  final String message;
+  const DetailError(this.message);
   @override
-  List<Object> get props => [exception];
+  List<Object> get props => [message];
 }
+
 class DetailLoaded extends DetailState {
   final Crate crate;
   const DetailLoaded(this.crate);
