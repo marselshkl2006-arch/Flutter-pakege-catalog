@@ -17,7 +17,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   Future<void> _load() async {
-    _allFavorites = await _repo.getFavorites();
+    _allFavorites = await _repo.getAll();
     emit(FavoritesState(List.from(_allFavorites)));
   }
 
@@ -29,10 +29,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     } else {
       _allFavorites.add(crate);
     }
-    await _repo.saveFavorites(_allFavorites);
+    await _repo.saveAll(_allFavorites);
     emit(FavoritesState(List.from(_allFavorites)));
   }
 
-  Future<ExportResult> export() =>
-      _repo.export(_allFavorites.map((c) => c.id).toList());
+  Future<ExportResult> export() => _repo.export(_allFavorites);
 }

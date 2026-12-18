@@ -9,13 +9,12 @@ class FavoritesRepositoryImpl implements IFavoritesRepository {
   FavoritesRepositoryImpl(this._local);
 
   @override
-  Future<List<Crate>> getFavorites() => _local.getFavorites();
+  Future<List<Crate>> getAll() => _local.getFavorites();
 
   @override
-  Future<void> saveFavorites(List<Crate> favorites) =>
+  Future<void> saveAll(List<Crate> favorites) =>
       _local.saveFavorites(favorites);
 
   @override
-  Future<ExportResult> export(List<String> crateIds) =>
-      exportFavorites(crateIds);
+  Future<ExportResult> export(List<Crate> items) => exportFavorites(items);
 }
