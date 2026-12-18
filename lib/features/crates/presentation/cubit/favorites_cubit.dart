@@ -1,8 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../common/platform/export_result.dart';
-import '../../../../common/platform/file_export.dart';
+import '../../../favorites/domain/repositories/favorites_repository.dart';
 import '../../domain/models/crate.dart';
-import '../../data/local_data_source/local_crates_data_source.dart';
 
 class FavoritesState {
   final List<Crate> favorites;
@@ -10,15 +9,15 @@ class FavoritesState {
 }
 
 class FavoritesCubit extends Cubit<FavoritesState> {
-  final LocalCratesDataSource _local;
+  final IFavoritesRepository _repo;
   List<Crate> _allFavorites = [];
 
-  FavoritesCubit(this._local) : super(const FavoritesState([])) {
+  FavoritesCubit(this._repo) : super(const FavoritesState([])) {
     _load();
   }
 
   Future<void> _load() async {
-    _allFavorites = await _local.getFavorites();
+    _allFavorites = await _repo.getFavorites();
     emit(FavoritesState(List.from(_allFavorites)));
   }
 
@@ -30,10 +29,10 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     } else {
       _allFavorites.add(crate);
     }
-    await _local.saveFavorites(_allFavorites);
+    await _repo.saveFavorites(_allFavorites);
     emit(FavoritesState(List.from(_allFavorites)));
   }
 
-  Future<ExportResult> export() async =>
-      await exportFavorites(_allFavorites.map((c) => c.id).toList());
+  Future<ExportResult> export() =>
+      _repo.export(_allFavorites.map((c) => c.id).toList());
 }

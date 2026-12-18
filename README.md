@@ -1,44 +1,38 @@
-# Flutter Crates Catalog
+# Crates Catalog (Flutter)
 
-Кроссплатформенное приложение «Каталог крейтов» на Flutter/Dart. Данные о пакетах предоставляет открытый API crates.io.
+Каталог пакетов Rust (crates.io) на Flutter.
 
-## Реализовано
-- **Архитектура:** Слоистая (Model, Data, State, UI).
-- **Сеть:** Пакет `http`, обязательный заголовок `User-Agent`, обработка ошибок (404, 429, таймауты).
-- **Состояние:** Паттерн State Holder на базе `ChangeNotifier` (без сторонних библиотек).
-- **Навигация:** Типизированные маршруты (`sealed class`), анимации переходов (`PageRouteBuilder`).
-- **Локализация:** RU/EN через ARB-файлы (`intl`).
-- **Функционал:** Список с поиском и пагинацией, экран деталей, экраны зависимостей и владельцев.
-- **Данные:** Работа только с реальным API (моки удалены из production-кода).
+## Таргеты
+- Web (Chrome)
+- Android (эмулятор/устройство)
+- Linux (Desktop)
 
-## Требования
-- Flutter SDK (3.29+)
-- Dart SDK (входит в Flutter)
+## Стек
+- Сеть: Dio + DTO (`json_serializable`), ошибки через `LoadException`
+- Состояние: `flutter_bloc` (Cubit), `Equatable`
+- Навигация: `go_router` + `ShellRoute`
+- Хранилище: `SharedPreferences` (тема, язык, кэш, избранное)
+- Экспорт: условный импорт (`dart:io` / `package:web`)
+- Локализация: ARB + `flutter gen-l10n`
 
 ## Запуск
+### Web
 ```bash
-# Получить зависимости
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run -d chrome --web-port 8080
+--web-port 8080 фиксирует origin: без него localStorage при каждом запуске пустой.
 
-# Запуск на Linux (Desktop)
-flutter run -d linux
-
-# Запуск на Web (Chrome)
-flutter run -d chrome
-
-# Запуск на Android (Эмулятор)
+Android
+bash
 flutter run -d emulator-5554
-Тестирование и анализ
+В AndroidManifest.xml объявлено разрешение INTERNET.
+
+Linux
+bash
+flutter run -d linux
+Проверки
 bash
 flutter analyze
 flutter test
 python3 tools/check_strings.py
-Структура проекта
-lib/ — исходный код (model, data, state, navigation, ui, theme, l10n).
-
-docs/lab-1/ — отчеты по лабораторным работам.
-
-tools/ — вспомогательные скрипты.
-
-Примечание
-На платформе Web (браузер) реальные запросы к crates.io могут блокироваться политикой CORS. На Desktop и Android сеть работает штатно.

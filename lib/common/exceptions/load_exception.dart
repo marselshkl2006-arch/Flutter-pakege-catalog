@@ -1,21 +1,20 @@
 sealed class LoadException implements Exception {
-  final String message;
-  const LoadException(this.message);
+  const LoadException();
 }
 
 final class TimeoutLoadException extends LoadException {
-  const TimeoutLoadException() : super('Превышено время ожидания');
+  const TimeoutLoadException();
 }
 
 final class NoConnectionLoadException extends LoadException {
-  const NoConnectionLoadException() : super('Нет подключения к интернету');
+  const NoConnectionLoadException();
 }
 
 final class NotFoundLoadException extends LoadException {
-  const NotFoundLoadException() : super('Не найдено');
+  const NotFoundLoadException();
 }
 
 final class ServerLoadException extends LoadException {
   final int? code;
-  const ServerLoadException(this.code) : super('Ошибка сервера');
+  const ServerLoadException(this.code);
 }

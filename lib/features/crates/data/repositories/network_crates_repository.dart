@@ -16,12 +16,12 @@ class NetworkCratesRepository implements CratesRepository {
     try {
       final response = await _network.searchCrates(query, page);
       final crates = response.crates.map((dto) => dto.toDomain()).toList();
-      if (page == 1) await _local.saveCrates(crates);
+      if (page == 1) await _local.saveCrates(query, crates);
       return (crates, false);
     } on LoadException catch (e) {
       if (page == 1 &&
           (e is NoConnectionLoadException || e is TimeoutLoadException)) {
-        final cached = await _local.getCrates();
+        final cached = await _local.getCrates(query);
         if (cached != null && cached.isNotEmpty) return (cached, true);
       }
       rethrow;

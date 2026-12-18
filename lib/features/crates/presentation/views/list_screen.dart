@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../common/exceptions/load_exception.dart';
 import '../../../../common/platform/export_result.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../features/settings/presentation/cubit/settings_cubit.dart';
@@ -49,21 +50,33 @@ class _ListScreenState extends State<ListScreen> {
   }
 
   Future<void> _exportFavorites() async {
+    final l10n = AppLocalizations.of(context);
     final result = await context.read<FavoritesCubit>().export();
     if (!mounted) return;
-    String message = '';
-    if (result is ExportSaved)
-      message = 'Сохранено: ${result.path}';
-    else if (result is ExportNotSupported)
-      message = 'Экспорт не поддерживается';
-    else if (result is ExportError) message = 'Ошибка: ${result.message}';
+    final String message;
+    if (result is ExportSaved) {
+      message = '${l10n.exportSaved}: ${result.path}';
+    } else if (result is ExportNotSupported) {
+      message = l10n.exportNotSupported;
+    } else if (result is ExportError) {
+      message = '${l10n.exportError}: ${result.message}';
+    } else {
+      message = l10n.exportError;
+    }
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  String _errorText(AppLocalizations l10n, LoadException e) => switch (e) {
+        TimeoutLoadException() => l10n.error_timeout,
+        NoConnectionLoadException() => l10n.error_no_connection,
+        NotFoundLoadException() => l10n.error_not_found,
+        ServerLoadException() => l10n.error_server,
+      };
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -71,12 +84,14 @@ class _ListScreenState extends State<ListScreen> {
         title: Text(l10n.appTitle),
         actions: [
           IconButton(
-              icon: const Icon(Icons.download),
-              onPressed: _exportFavorites,
-              tooltip: 'Экспорт'),
+            icon: const Icon(Icons.download),
+            onPressed: _exportFavorites,
+            tooltip: l10n.exportTooltip,
+          ),
           IconButton(
-              icon: const Icon(Icons.star),
-              onPressed: () => context.go('/favorites')),
+            icon: const Icon(Icons.star),
+            onPressed: () => context.go('/favorites'),
+          ),
           BlocBuilder<SettingsCubit, SettingsState>(
             builder: (context, state) {
               return IconButton(
@@ -122,28 +137,31 @@ class _ListScreenState extends State<ListScreen> {
           Expanded(
             child: BlocBuilder<ListCubit, ListState>(
               builder: (context, state) {
-                if (state is ListLoading)
+                if (state is ListLoading) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 if (state is ListError) {
                   return Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(state.message,
+                        Text(_errorText(l10n, state.exception),
                             style: TextStyle(
                                 color: theme.colorScheme.error, fontSize: 16)),
                         const SizedBox(height: 16),
                         ElevatedButton(
-                            onPressed: () =>
-                                context.read<ListCubit>().loadCrates(),
-                            child: const Text('Повторить')),
+                          onPressed: () =>
+                              context.read<ListCubit>().loadCrates(),
+                          child: Text(l10n.retry),
+                        ),
                       ],
                     ),
                   );
                 }
                 if (state is ListLoaded) {
-                  if (state.crates.isEmpty)
+                  if (state.crates.isEmpty) {
                     return Center(child: Text(l10n.noResults));
+                  }
                   return Column(
                     children: [
                       if (state.isFromCache)
@@ -151,7 +169,7 @@ class _ListScreenState extends State<ListScreen> {
                           width: double.infinity,
                           color: theme.colorScheme.secondaryContainer,
                           padding: const EdgeInsets.all(8),
-                          child: Text('Показаны сохраненные данные (нет сети)',
+                          child: Text(l10n.cachedBanner,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                   color:
@@ -160,7 +178,9 @@ class _ListScreenState extends State<ListScreen> {
                       Expanded(
                         child: LayoutBuilder(
                           builder: (context, constraints) {
-                            int columns = constraints.maxWidth > 840 ? 3 : 1;
+                            final columns = constraints.maxWidth > 840 ? 3 : 1;
+                            final hasPaginationError =
+                                state.paginationError != null;
                             return GridView.builder(
                               controller: _scrollController,
                               padding: const EdgeInsets.all(16),
@@ -172,11 +192,23 @@ class _ListScreenState extends State<ListScreen> {
                                 mainAxisExtent: 140,
                               ),
                               itemCount: state.crates.length +
-                                  (state.isLoadingMore ? 1 : 0),
+                                  (state.isLoadingMore ? 1 : 0) +
+                                  (hasPaginationError ? 1 : 0),
                               itemBuilder: (context, index) {
-                                if (index >= state.crates.length)
-                                  return const Center(
-                                      child: CircularProgressIndicator());
+                                if (index >= state.crates.length) {
+                                  if (state.isLoadingMore) {
+                                    return const Center(
+                                        child: CircularProgressIndicator());
+                                  }
+                                  return Center(
+                                    child: ElevatedButton(
+                                      onPressed: () => context
+                                          .read<ListCubit>()
+                                          .loadNextPage(),
+                                      child: Text(l10n.retry),
+                                    ),
+                                  );
+                                }
                                 final crate = state.crates[index];
                                 return Card(
                                   elevation: 2,
@@ -231,14 +263,17 @@ class _ListScreenState extends State<ListScreen> {
                                           ),
                                           const SizedBox(height: 4),
                                           Expanded(
-                                              child: Text(crate.description,
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                      color: theme.colorScheme
-                                                          .onSurfaceVariant))),
-                                          Text('Загрузки: ${crate.downloads}',
+                                            child: Text(
+                                              crate.description,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                  color: theme.colorScheme
+                                                      .onSurfaceVariant),
+                                            ),
+                                          ),
+                                          Text(
+                                              '${l10n.downloads}: ${crate.downloads}',
                                               style: theme.textTheme.bodySmall
                                                   ?.copyWith(
                                                       color: theme

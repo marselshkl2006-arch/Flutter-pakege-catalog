@@ -4,5 +4,22 @@
   "noResults": "Nothing found",
   "detailsTitle": "Crate Details",
   "theme": "Theme",
-  "language": "Language"
+  "language": "Language",
+  "retry": "Retry",
+  "version": "Version",
+  "downloads": "Downloads",
+  "error_timeout": "Request timed out",
+  "error_no_connection": "No internet connection",
+  "error_not_found": "Record not found",
+  "error_server": "Server error",
+  "error_unknown": "Unknown error",
+  "favoritesTitle": "Favorites",
+  "favoritesEmpty": "Favorites list is empty",
+  "back": "Back",
+  "cachedBanner": "Showing cached data (no network)",
+  "selectCrate": "Select a crate from the list on the left",
+  "exportTooltip": "Export favorites",
+  "exportSaved": "Saved",
+  "exportNotSupported": "Export not supported",
+  "exportError": "Export error"
 }

@@ -17,15 +17,16 @@ class ListCubit extends Cubit<ListState> {
     _currentPage = 1;
     emit(ListLoading());
     try {
-      // Распаковываем Record на две переменные
       final (crates, isFromCache) =
-          await repository.getCrates(query: _currentQuery, page: _currentPage);
+          await repository.getCrates(query: query, page: 1);
+      if (isClosed) return;
+      if (query != _currentQuery) return;
       emit(ListLoaded(crates,
           hasMore: crates.isNotEmpty, isFromCache: isFromCache));
     } on LoadException catch (e) {
-      emit(ListError(e.message));
-    } catch (e) {
-      emit(const ListError('Неизвестная ошибка'));
+      if (isClosed) return;
+      if (query != _currentQuery) return;
+      emit(ListError(e));
     }
   }
 
@@ -35,17 +36,20 @@ class ListCubit extends Cubit<ListState> {
         currentState.hasMore &&
         !currentState.isLoadingMore) {
       emit(ListLoaded(currentState.crates,
-          isLoadingMore: true, isFromCache: currentState.isFromCache));
+          isLoadingMore: true,
+          hasMore: currentState.hasMore,
+          isFromCache: currentState.isFromCache));
       try {
         _currentPage++;
-        // Распаковываем Record (второе значение нам тут не важно, ставим прочерк)
         final (newCrates, _) = await repository.getCrates(
             query: _currentQuery, page: _currentPage);
+        if (isClosed) return;
         emit(ListLoaded([...currentState.crates, ...newCrates],
-            hasMore: newCrates.isNotEmpty, isFromCache: false));
-      } catch (e) {
-        emit(ListLoaded(currentState.crates,
-            hasMore: false, isFromCache: currentState.isFromCache));
+            hasMore: newCrates.isNotEmpty));
+      } on LoadException catch (e) {
+        if (isClosed) return;
+        emit(
+            ListLoaded(currentState.crates, hasMore: true, paginationError: e));
       }
     }
   }

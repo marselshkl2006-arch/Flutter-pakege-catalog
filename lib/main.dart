@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'app.dart';
-import 'common/network/dio_client.dart';
 import 'common/settings/settings_storage.dart';
+import 'app.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  setupDio();
-
   final settings = SettingsStorage();
   final initialTheme = await settings.getTheme() ?? 'system';
   final initialLang = await settings.getLanguage() ?? 'ru';

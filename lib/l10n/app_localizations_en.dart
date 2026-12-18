@@ -25,4 +25,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get downloads => 'Downloads';
+
+  @override
+  String get error_timeout => 'Request timed out';
+
+  @override
+  String get error_no_connection => 'No internet connection';
+
+  @override
+  String get error_not_found => 'Record not found';
+
+  @override
+  String get error_server => 'Server error';
+
+  @override
+  String get error_unknown => 'Unknown error';
+
+  @override
+  String get favoritesTitle => 'Favorites';
+
+  @override
+  String get favoritesEmpty => 'Favorites list is empty';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get cachedBanner => 'Showing cached data (no network)';
+
+  @override
+  String get selectCrate => 'Select a crate from the list on the left';
+
+  @override
+  String get exportTooltip => 'Export favorites';
+
+  @override
+  String get exportSaved => 'Saved';
+
+  @override
+  String get exportNotSupported => 'Export not supported';
+
+  @override
+  String get exportError => 'Export error';
 }
